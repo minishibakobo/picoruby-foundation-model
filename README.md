@@ -83,7 +83,7 @@ macOS 26 machine with Apple Intelligence — copy it elsewhere and it still work
 Add the gem to your PicoRuby build configuration:
 
 ```ruby
-conf.gem github: 'bash0C7/picoruby-foundation-model', branch: 'main'
+conf.gem github: 'minishibakobo/picoruby-foundation-model', branch: 'main'
 ```
 
 That single line is all that is needed. The gem's `mrbgem.rake` builds the Swift
