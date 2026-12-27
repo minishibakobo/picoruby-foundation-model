@@ -10,7 +10,7 @@ puts FoundationModel.generate("Write a haiku about Ruby.")
 
 - macOS 26 or later, or iOS 26 or later, with Apple Intelligence enabled
 - Swift 6.3 toolchain (`swift build`)
-- A PicoRuby build targeting the full mruby VM (MicroRuby). mruby/c (femtoruby) is not supported.
+- PicoRuby 4.1.0 on the full mruby VM. mruby/c (femtoruby) is not supported.
 
 ## How it works
 
@@ -61,16 +61,15 @@ Errors:
 
 ## Try it
 
-The `example/` directory builds a single self-contained binary against upstream
-[picoruby/picoruby](https://github.com/picoruby/picoruby) with the gem from this
-checkout. The sample `app.rb`
+The `example/` directory builds a single self-contained binary from the PicoRuby
+that `pico.lock` names and the gem of this checkout. The sample `app.rb`
 is embedded into the binary (via the `picoruby-foundation-model-example` gem) and the Swift
 glue is statically linked, so the result is one file with no script and no
 in-tree dylib to ship alongside:
 
 ```sh
 cd example
-rake build   # clones picoruby (first run); builds example/build/host/bin/picoruby-foundation-model-example
+rake build   # fetches PicoRuby (first run); builds example/build/host/bin/picoruby-foundation-model-example
 rake run     # runs the binary (app.rb is baked in)
 ```
 
@@ -83,7 +82,7 @@ macOS 26 machine with Apple Intelligence — copy it elsewhere and it still work
 Add the gem to your PicoRuby build configuration:
 
 ```ruby
-conf.gem github: 'minishibakobo/picoruby-foundation-model', branch: 'main'
+conf.gem github: 'minishibakobo/picoruby-foundation-model', checksum_hash: '<commit of minishibakobo/picoruby-foundation-model>'
 ```
 
 That single line is all that is needed. The gem's `mrbgem.rake` builds the Swift
@@ -106,6 +105,19 @@ targets:
     dependencies:
       - package: FoundationModelMac
 ```
+
+## Development
+
+The repository is a project of [`pico`](https://github.com/minishibakobo/picoruby-selfhost). `pico.lock` names the
+PicoRuby of the tests and of `example/`. Building it needs CRuby.
+
+```sh
+picorake test   # or rake test
+```
+
+The tests run the gem's Ruby and C code on a PicoRuby whose Swift library is a fake with the same C ABI
+(`test/fake/`), so they run on Linux too, without `swift`. What the model answers is seen only with `example/`,
+on a Mac with Apple Intelligence.
 
 ## License
 

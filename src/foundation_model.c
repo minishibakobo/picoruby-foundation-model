@@ -1,12 +1,5 @@
-/* picoruby-foundation-model: mruby C glue for Apple Intelligence (Foundation Models).
- *
- * Thin marshalling only. The session lifecycle and the framework call live in
- * Swift (ext/FoundationModelMac/Sources/FoundationModelMac/FoundationModelMac.swift), exposed as a
- * plain C ABI; each method here is a 1:1 marshal of one @c Swift function.
- *
- * picoruby's gem build compiles only top-level src/*.c, so the binding lives
- * directly here (no src/mruby/ split — this gem targets one VM). macOS host /
- * full mruby VM only; mruby/c (femtoruby) is unsupported. */
+/* mruby glue for the C ABI of ext/FoundationModelMac, which holds the sessions.
+ * Each method marshals the values of one @c Swift function. */
 #if defined(PICORB_VM_MRUBY)
 
 #include "mruby.h"
@@ -68,14 +61,6 @@ mrb_fm_session_open(mrb_state *mrb, mrb_value self)
   return self;
 }
 
-static void *
-fm_session_handle(mrb_state *mrb, mrb_value self)
-{
-  void *handle = mrb_data_get_ptr(mrb, self, &fm_session_type);
-  if (!handle) mrb_raise(mrb, E_RUNTIME_ERROR, "session is not open");
-  return handle;
-}
-
 static mrb_value
 mrb_fm_session_start(mrb_state *mrb, mrb_value self)
 {
@@ -83,7 +68,7 @@ mrb_fm_session_start(mrb_state *mrb, mrb_value self)
   const char *spec;
   mrb_int timeout_ms;
   mrb_get_args(mrb, "zz!i", &prompt, &spec, &timeout_ms);
-  void *handle = fm_session_handle(mrb, self);
+  void *handle = mrb_data_get_ptr(mrb, self, &fm_session_type);
 
   char *err = NULL;
   if (fmm_session_start(handle, prompt, spec, (int64_t)timeout_ms, &err) != 0) {
@@ -95,7 +80,7 @@ mrb_fm_session_start(mrb_state *mrb, mrb_value self)
 static mrb_value
 mrb_fm_session_poll(mrb_state *mrb, mrb_value self)
 {
-  void *handle = fm_session_handle(mrb, self);
+  void *handle = mrb_data_get_ptr(mrb, self, &fm_session_type);
 
   char *text = NULL;
   int32_t status = fmm_session_poll(handle, &text);
